@@ -1,0 +1,17 @@
+run_id=20261201_012404_seed4292026
+api=http://localhost:4567
+java=21.0.1
+os=Windows 11
+initial_objects=2
+sizes=[50, 100, 250, 500]
+repeats=3
+ops_per_phase=30
+request_pacing_ms=50
+monitor_interval_ms=100
+seed=4292026
+metrics=system-wide OS CPU and physical memory; NOT isolated Todo JVM metrics
+
+Method: each size is N benchmark Todos plus any pre-existing Todos.
+Create adds up to ops Todos during the timed phase.
+Delete removes ops Todos staged before the timed phase.
+Setup, cleanup, and pre-staging are excluded from transaction timing.

@@ -1,0 +1,20 @@
+plugins {
+    id 'java'
+}
+
+group = 'ca.mcgill.ecse429'
+version = '1.0-SNAPSHOT'
+
+// No third-party Java dependencies: Java 21 provides the HTTP and OS monitoring APIs.
+tasks.register('benchmark', JavaExec) {
+    group = 'verification'
+    description = 'Benchmark Thingifier Todo create/update/delete under increasing workloads.'
+    dependsOn tasks.named('classes')
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'ca.mcgill.ecse429.partc.PerformanceBenchmark'
+    workingDir = projectDir
+    // Pass e.g. -PbenchmarkArgs="--sizes=50,100,250 --repeats=2 --ops=30"
+    if (providers.gradleProperty('benchmarkArgs').isPresent()) {
+        args providers.gradleProperty('benchmarkArgs').get().trim().split(/\s+/) as List
+    }
+}

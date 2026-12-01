@@ -152,3 +152,138 @@ The demonstration video instead uses the default command without an explicit see
 The final written report and unit-test demonstration video for Part A are submitted separately through myCourses. The video demonstrates the test suite running in the selected development environment, including randomized execution order.
 
 For Part B, the written report and story-test demonstration video are also submitted separately. The Part B report documents the user stories, test suite structure, implementation, source-code repository, and execution results. The video demonstrates the automated Cucumber scenarios running in different execution orders.
+
+## Part C — Non-Functional Testing
+
+Part C evaluates the Todo Manager REST API through performance testing and static analysis. Performance testing measures transaction times and system resource usage as the number of Todo objects increases. Static analysis examines the Thingifier 1.5.5 Java source code using SonarQube.
+
+### Performance Test Implementation
+
+The benchmark uses Java 21 and Gradle to measure create, update, and delete operations through the Todo Manager REST API.
+
+Randomized Todos are generated to establish increasing collection sizes. Each operation is timed independently, excluding setup, request pacing, and cleanup. Temporary objects are removed after each repetition, and the original collection is restored.
+
+The default benchmark configuration is:
+
+| Parameter | Value |
+|---|---|
+| Workload sizes | 50, 100, 250, 500 Todos |
+| Repetitions | 3 per workload |
+| Timed requests | 30 per operation |
+| Operations | Create, update, delete |
+| Random seed | 4292026 |
+| Request pacing | 50 ms |
+| Resource sampling interval | 100 ms |
+
+### Running the Performance Tests
+
+Start the Thingifier 1.5.5 API on `http://localhost:4567`.
+
+From the repository root, run:
+
+```powershell
+.\unit_tests\gradlew.bat -p .\performance_tests benchmark --rerun-tasks
+```
+
+For a shorter verification run:
+
+```powershell
+.\unit_tests\gradlew.bat -p .\performance_tests benchmark '-PbenchmarkArgs=--sizes=5,10 --repeats=1 --ops=5' --rerun-tasks
+```
+
+### Performance Results
+
+Each benchmark execution generates a timestamped directory under `performance_tests/results/` to preserve individual runs.
+
+Each results directory contains:
+
+- `run_info.txt` — Execution configuration and environment.
+- `transactions.csv` — Individual request durations and HTTP status codes.
+- `summary.csv` — Aggregated timing and resource measurements.
+- `system_samples.csv` — CPU and memory measurements collected during execution.
+
+The recorded final run is `20261201_012404_seed4292026`, containing 1,080 successful API transactions across 36 operation phases.
+
+| Todos | Create (ms) | Update (ms) | Delete (ms) |
+|---:|---:|---:|---:|
+| 50 | 5.067 | 4.278 | 3.001 |
+| 100 | 3.116 | 3.439 | 2.464 |
+| 250 | 2.396 | 2.348 | 1.825 |
+| 500 | 1.847 | 1.969 | 1.968 |
+
+Values represent mean transaction times across three repetitions.
+
+CPU utilization and physical memory measurements are collected at the system level rather than for the Thingifier process alone. The report discusses the effects of background resource usage and other experimental limitations.
+
+### Generating Performance Graphs
+
+The `performance_tests/plot_results.py` script generates transaction-time, CPU-usage, and memory-usage graphs from the recorded CSV files.
+
+From the `performance_tests/` directory, run:
+
+```powershell
+python -m pip install matplotlib
+python .\plot_results.py --run .\results\20261201_012404_seed4292026
+```
+
+Generated figures are saved in the selected results directory:
+
+- `transaction_time_vs_objects.png`
+- `cpu_vs_objects.png`
+- `memory_used_vs_objects.png`
+- `available_memory_vs_objects.png`
+
+The final graph reports free physical memory, rather than the broader Windows Available Memory metric. Resource phases with insufficient samples are excluded from resource graphs.
+
+### Static Analysis
+
+Static analysis was performed using SonarQube Community Edition 9.9.8 and SonarScanner CLI 5.0.1.
+
+The analysis used the Thingifier 1.5.5 source code from the [official repository](https://github.com/eviltester/thingifier), checked out at tag `1.5.5`.
+
+Four Java source modules were analyzed:
+
+- `ercoremodel`
+- `thingifier`
+- `examplemodels`
+- `standAloneTodoListManagerRestApi`
+
+The analysis used the Sonar way Java quality profile, Java 8 source compatibility, and compiled bytecode from the Thingifier 1.5.5 executable JAR.
+
+### Static Analysis Results
+
+| Metric | Result |
+|---|---:|
+| Files analyzed | 100 |
+| Classes | 106 |
+| Functions | 670 |
+| Lines of code | 6,829 |
+| Statements | 3,332 |
+| Cyclomatic complexity | 1,387 |
+| Cognitive complexity | 1,203 |
+| Bugs | 7 |
+| Vulnerabilities | 0 |
+| Security hotspots | 6 |
+| Code smells | 420 |
+| Technical debt | 4 days, 3 hours |
+| Duplicated blocks | 0 |
+| Reliability rating | D |
+| Security rating | A |
+| Maintainability rating | A |
+| Quality gate | Passed |
+
+The analysis identified several potential improvements:
+
+- **`AcceptHeaderParser.java`:** Replace Boolean `&` with short-circuit `&&` when checking nullable values.
+- **`SimpleQuery.java`:** Refactor the `performQuery()` method, which has a cognitive complexity of 68 against the configured threshold of 15.
+- **`RelationshipCreation.java`:** Improve null handling and error reporting to prevent possible `NullPointerException`s.
+- **`MainImplementation.java`:** Correct the ignored return value from `format()`.
+- **Todo Manager model classes:** Replace frequently repeated string literals with named constants where appropriate.
+
+The identified issues and proposed changes are discussed in the Part C report. SonarQube findings are potential issues rather than confirmed runtime defects.
+
+### Part C Deliverables
+
+The Part C submission includes the performance-testing implementation, recorded results, a performance-test demonstration video, and a written report.
+
+The report presents transaction-time, CPU-usage, and memory-usage graphs, discusses observed performance risks, and summarizes the static-analysis findings and recommended source-code improvements.

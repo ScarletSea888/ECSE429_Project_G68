@@ -1,0 +1,43 @@
+Metric,Value
+Tool,SonarQube Community Edition
+SonarQube version,9.9.8.100196
+SonarScanner version,5.0.1.3006
+Source tag,1.5.5
+Source commit,3353ded0
+Project key,thingifier-1.5.5
+Source language,Java 8
+Scanner Java runtime,17.0.7
+Source modules,ercoremodel; thingifier; examplemodels; standAloneTodoListManagerRestApi
+Files,100
+Classes,106
+Functions,670
+Total lines,9776
+Lines of code,6829
+Statements,3332
+Comment lines,673
+Comment density (%),9
+Cyclomatic complexity (total),1387
+Cognitive complexity (total),1203
+Bugs,7
+Critical bugs,2
+Major bugs,4
+Minor bugs,1
+Vulnerabilities,0
+Security hotspots,6
+Security hotspots reviewed (%),0
+Code smells,420
+Blocker code smells,1
+Critical code smells,39
+Major code smells,139
+Minor code smells,107
+Info code smells,134
+Technical debt,4 days 3 hours
+Reliability rating,D
+Security rating,A
+Security review rating,E
+Maintainability rating,A
+Duplicated blocks,0
+Duplicated lines (%),0
+Coverage reported (%),0
+Unit tests imported,No
+Quality gate,Passed

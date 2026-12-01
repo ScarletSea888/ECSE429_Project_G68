@@ -1,0 +1,11 @@
+# Reproduction configuration for the separate upstream Thingifier 1.5.5 checkout.
+# Copy this file to thingifier-source/sonar-project.properties before running the scanner.
+# Do not include authentication tokens in this file or in Git.
+sonar.projectKey=thingifier-1.5.5
+sonar.projectName=Thingifier 1.5.5 Static Analysis
+sonar.projectVersion=1.5.5
+sonar.host.url=http://localhost:9000
+sonar.sources=ercoremodel/src/main/java,thingifier/src/main/java,examplemodels/src/main/java,standAloneTodoListManagerRestApi/src/main/java
+sonar.java.binaries=C:/Tools/thingifier-1.5.5-classes
+sonar.java.source=8
+sonar.sourceEncoding=UTF-8
